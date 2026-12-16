@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>報名管理後台 — 慈燈講師壇主夏季精進班</title>
+  <title>報名管理後台 — 慈燈講師壇主冬季精進班</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -376,7 +376,7 @@
 <body>
   <header class="admin-header">
     <h1>📋 報名管理後台</h1>
-    <p>慈燈講師壇主夏季精進班　115年 8月 1日</p>
+    <p>慈燈講師壇主冬季精進班　116年 1月 3日</p>
     <nav class="admin-nav">
       <a href="index.html" class="nav-back">← 返回報名頁</a>
       <a href="#" class="nav-export" onclick="exportCSV()">📥 匯出 CSV</a>
@@ -685,7 +685,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `慈燈夏季精進班報名名單_${new Date().toLocaleDateString('zh-TW').replace(/\//g, '')}.csv`;
+      a.download = `慈燈冬季精進班報名名單_${new Date().toLocaleDateString('zh-TW').replace(/\//g, '')}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }

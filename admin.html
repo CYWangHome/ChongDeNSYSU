@@ -384,6 +384,13 @@
     </nav>
   </header>
 
+  <form id="adminLogin" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:20px 16px;align-items:center">
+    <label for="adminPassword">管理密碼</label>
+    <input id="adminPassword" type="password" autocomplete="current-password" placeholder="請輸入管理密碼" style="border:1px solid #b9a67b;border-radius:8px;padding:12px;font-size:16px;max-width:85%" />
+    <button type="submit" style="background:#d4af37;border:0;border-radius:8px;padding:12px 20px;font-weight:700;cursor:pointer">登入 / 重新讀取</button>
+    <button type="button" id="adminLogout" style="border:1px solid #b9a67b;border-radius:8px;padding:12px;cursor:pointer">登出</button>
+  </form>
+
   <!-- Stats -->
   <div class="stats" id="stats"></div>
 
@@ -424,12 +431,8 @@
     }
 
     function getAdminToken() {
-      let token = sessionStorage.getItem(getTokenStorageKey()) || '';
-      if (!token) {
-        token = prompt('請輸入管理密碼') || '';
-        if (token) sessionStorage.setItem(getTokenStorageKey(), token);
-      }
-      return token;
+      try { return sessionStorage.getItem(getTokenStorageKey()) || ''; }
+      catch (_) { return ''; }
     }
 
     function jsonpRequest(action, params = {}) {
@@ -590,12 +593,13 @@
     }
 
     function showError(message) {
-      renderStats([]);
+      currentRegistrations = [];
+      document.getElementById('stats').innerHTML = '';
       document.getElementById('tableContent').innerHTML = `
         <div class="empty-state">
           <div class="empty-icon">⚠️</div>
-          <div class="empty-text">${message}</div>
-          <div class="empty-sub">請確認 Google Apps Script 已部署，且 config.js 已貼上正確網址。</div>
+          <div class="empty-text">${escapeHtml(message)}</div>
+          <div class="empty-sub">請輸入正確的管理密碼，再按登入 / 重新讀取。</div>
         </div>
       `;
     }
@@ -647,7 +651,7 @@
           await pendingAction();
           pendingAction = null;
         } catch (error) {
-          alert(error.message || '操作失敗');
+          showError(error.message || '操作失敗');
         }
       }
       closeConfirm();
@@ -661,7 +665,7 @@
     function exportCSV() {
       const registrations = currentRegistrations;
       if (registrations.length === 0) {
-        alert('目前沒有報名資料可以匯出。');
+        showError('目前沒有報名資料可以匯出。');
         return;
       }
 
@@ -690,10 +694,20 @@
       URL.revokeObjectURL(url);
     }
 
-    // Auto-refresh every 10 seconds
-    setInterval(render, 30000);
-
-    // Initial render
+    document.getElementById('adminLogin').addEventListener('submit', event => {
+      event.preventDefault();
+      const input = document.getElementById('adminPassword');
+      if (input.value.trim()) {
+        sessionStorage.setItem(getTokenStorageKey(), input.value.trim());
+        input.value = '';
+      }
+      render();
+    });
+    document.getElementById('adminLogout').addEventListener('click', () => {
+      sessionStorage.removeItem(getTokenStorageKey());
+      showError('已登出，請重新輸入管理密碼。');
+    });
+    setInterval(() => { if (getAdminToken()) render(); }, 30000);
     render();
   </script>
 </body>

@@ -17,13 +17,16 @@ async function saveRegistration(entry) {
   payload.set('action', 'register');
   Object.keys(entry).forEach((key) => payload.set(key, entry[key] || ''));
 
-  const response = await fetch(getBackendUrl(), {
-    method: 'POST',
-    mode: 'no-cors',
-    body: payload
-  });
-
-  return { status: 'success' };
+  let result;
+  try {
+    const response = await fetch(getBackendUrl(), { method: 'POST', body: payload, redirect: 'follow' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    result = await response.json();
+  } catch (error) {
+    throw new Error('無法確認資料是否寫入，請聯繫管理員確認，勿重複送出。');
+  }
+  if (result.status !== 'success') throw new Error(result.message || '報名寫入失敗，請聯繫管理員。');
+  return result;
 }
 
 // ===== Floating Particles =====
